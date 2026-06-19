@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nordic Frame — Архітектура для життя серед природи</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --ink-soft:#2c2c2a;
+    --bg:#f4efe5;
+    --bg-deep:#ece5d6;
+    --pine:#4d5c47;
+    --terracotta:#a85c34;
+    --cream:#f7f3ea;
+    --line: rgba(26,26,26,0.12);
+    --line-on-dark: rgba(247,243,234,0.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Montserrat',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.7;
+    overflow-x:hidden;
+    font-weight:300;
+  }
+  h1,h2,h3,h4{
+    font-family:'Playfair Display',serif;
+    font-weight:500;
+    color:var(--ink);
+    letter-spacing:-0.01em;
+  }
+  em{font-style:italic;color:var(--terracotta);}
+  img{display:block;max-width:100%;}
+  a{text-decoration:none;color:inherit;}
+  .container{max-width:1320px;margin:0 auto;padding:0 48px;}
+  .eyebrow{
+    font-size:11.5px;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    font-weight:500;
+    color:var(--terracotta);
+  }
+  .eyebrow.light{color:var(--cream);opacity:.7;}
+
+  .reveal{opacity:0;transform:translateY(46px);transition:opacity 1.1s cubic-bezier(.16,.7,.2,1), transform 1.1s cubic-bezier(.16,.7,.2,1);}
+  .reveal.visible{opacity:1;transform:translateY(0);}
+  .reveal-delay-1{transition-delay:.12s;}
+  .reveal-delay-2{transition-delay:.26s;}
+  .reveal-delay-3{transition-delay:.4s;}
+  @media (prefers-reduced-motion: reduce){ .reveal{opacity:1;transform:none;transition:none;} }
+
+  /* ---------- header ---------- */
+  header{position:fixed;top:0;left:0;right:0;z-index:1000;padding:30px 0;transition:background .5s ease, padding .5s ease;}
+  header.scrolled{background:rgba(244,239,229,0.94);backdrop-filter:blur(12px);padding:18px 0;border-bottom:1px solid var(--line);}
+  header .container{display:flex;align-items:center;justify-content:space-between;}
+  .logo{font-family:'Playfair Display',serif;font-size:21px;font-weight:600;letter-spacing:.02em;color:var(--cream);transition:color .5s ease;}
+  header.scrolled .logo{color:var(--ink);}
+  .logo em{font-style:italic;color:var(--terracotta);}
+  nav{display:flex;gap:40px;}
+  nav a{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--cream);opacity:.85;transition:color .5s ease,opacity .25s ease;}
+  header.scrolled nav a{color:var(--ink);}
+  nav a:hover{opacity:1;}
+  .nav-cta{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--cream);padding-bottom:4px;border-bottom:1px solid rgba(247,243,234,.5);transition:border-color .4s ease,color .4s ease;}
+  header.scrolled .nav-cta{color:var(--ink);border-bottom-color:rgba(26,26,26,.4);}
+  .nav-cta:hover{border-color:var(--terracotta);color:var(--terracotta);}
+  .menu-toggle{display:none;flex-direction:column;gap:5px;cursor:pointer;z-index:1100;}
+  .menu-toggle span{width:24px;height:1px;background:var(--cream);transition:.3s;}
+  header.scrolled .menu-toggle span{background:var(--ink);}
+
+  /* ---------- minimalist buttons ---------- */
+  .btn-line{
+    display:inline-flex;align-items:center;gap:12px;
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;
+    color:var(--ink);
+    padding:0 0 8px;
+    border-bottom:1px solid var(--ink);
+    transition:color .4s ease, border-color .4s ease, gap .4s ease;
+  }
+  .btn-line:hover{color:var(--terracotta);border-color:var(--terracotta);gap:18px;}
+  .btn-line.on-dark{color:var(--cream);border-color:rgba(247,243,234,.55);}
+  .btn-line.on-dark:hover{color:var(--terracotta);border-color:var(--terracotta);}
+  .btn-frame{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    padding:18px 38px;
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;
+    color:var(--cream);
+    border:1px solid rgba(247,243,234,.6);
+    background:transparent;
+    transition:background .45s ease, color .45s ease, border-color .45s ease;
+    cursor:pointer;
+  }
+  .btn-frame:hover{background:var(--cream);color:var(--ink);border-color:var(--cream);}
+  .btn-frame.dark-variant{color:var(--ink);border-color:rgba(26,26,26,.55);}
+  .btn-frame.dark-variant:hover{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;min-height:100vh;display:flex;align-items:flex-end;color:var(--cream);overflow:hidden;}
+  .hero-bg{
+    position:absolute;inset:0;
+    background-image:linear-gradient(180deg, rgba(15,14,12,.2) 0%, rgba(15,14,12,.1) 38%, rgba(15,14,12,.85) 100%), url('A_luxury_modern_A-frame_cabin_202606200045.jpeg');
+    background-size:cover;background-position:center 30%;
+    transform:scale(1.08);animation:heroZoom 24s ease-out forwards;
+  }
+  @keyframes heroZoom{ to{ transform:scale(1); } }
+  .hero-content{position:relative;z-index:2;padding-bottom:120px;width:100%;}
+  .hero-content .container{display:flex;flex-direction:column;max-width:940px;}
+  .hero h1{font-size:clamp(40px,6vw,82px);line-height:1.05;color:var(--cream);margin:26px 0 28px;font-weight:500;}
+  .hero p{font-size:18px;font-weight:300;max-width:540px;color:var(--cream);opacity:.85;margin-bottom:44px;letter-spacing:.01em;}
+  .hero-actions{display:flex;align-items:center;gap:40px;flex-wrap:wrap;}
+  .hero-note{font-size:12px;letter-spacing:.04em;opacity:.65;max-width:220px;line-height:1.6;}
+  .scroll-cue{position:absolute;bottom:40px;right:48px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--cream);opacity:.6;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;}
+  .scroll-cue .line{width:1px;height:52px;background:rgba(247,243,234,.4);position:relative;overflow:hidden;}
+  .scroll-cue .line::after{content:'';position:absolute;top:-100%;left:0;width:100%;height:100%;background:var(--terracotta);animation:scrollLine 2.6s ease-in-out infinite;}
+  @keyframes scrollLine{0%{top:-100%;}50%{top:0;}100%{top:100%;}}
+
+  section{position:relative;}
+  .section-pad{padding:170px 0;}
+  .bg-deep{background:var(--bg-deep);}
+  .bg-dark{background:var(--ink);color:var(--cream);}
+  .bg-dark h2,.bg-dark h3{color:var(--cream);}
+
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:60px;margin-bottom:90px;flex-wrap:wrap;}
+  .section-head h2{font-size:clamp(32px,4vw,54px);line-height:1.16;max-width:680px;margin-top:18px;font-weight:500;}
+  .section-head .lead{max-width:360px;font-size:14.5px;color:var(--ink-soft);opacity:.7;padding-bottom:8px;line-height:1.8;}
+  .bg-dark .section-head .lead{color:var(--cream);opacity:.55;}
+
+  /* ---------- eco section ---------- */
+  .eco{display:grid;grid-template-columns:0.95fr 1.05fr;gap:110px;align-items:center;}
+  .eco-text p{font-size:16px;color:var(--ink-soft);margin-bottom:26px;max-width:460px;font-weight:300;}
+  .eco-stats{display:flex;gap:64px;margin-top:50px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:36px;}
+  .eco-stats .num{font-family:'Playfair Display',serif;font-size:46px;font-weight:500;color:var(--ink);line-height:1;}
+  .eco-stats .lbl{font-size:11.5px;letter-spacing:.05em;color:var(--ink-soft);opacity:.7;margin-top:10px;max-width:130px;text-transform:uppercase;}
+  .eco-img{position:relative;overflow:hidden;height:600px;}
+  .eco-img img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.16,.7,.2,1);}
+  .eco-img:hover img{transform:scale(1.05);}
+  .eco-img .frame-tag{position:absolute;bottom:0;left:0;background:var(--ink);color:var(--cream);padding:18px 26px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;}
+
+  /* ---------- HOVER PACKAGES (Нова логіка) ---------- */
+  .pkg-interactive{position:relative;}
+  .pkg-grid-int{display:grid;grid-template-columns:0.62fr 1.38fr;gap:0;align-items:stretch;border-top:1px solid var(--line-on-dark);}
+  .pkg-tabs{display:flex;flex-direction:column;}
+  .pkg-tab-label{
+    display:flex;align-items:baseline;gap:24px;
+    padding:42px 50px 42px 0;
+    border-bottom:1px solid var(--line-on-dark);
+    cursor:pointer;
+    transition:padding .4s ease, color .4s ease;
+  }
+  .pkg-tab-num{font-family:'Playfair Display',serif;font-weight:400;font-size:17px;color:rgba(247,243,234,.35);transition:color .4s ease;}
+  .pkg-tab-name{font-family:'Playfair Display',serif;font-size:27px;font-weight:500;color:rgba(247,243,234,.55);transition:color .4s ease;}
+  .pkg-tab-tag{font-size:11.5px;letter-spacing:.04em;color:rgba(247,243,234,.35);margin-left:auto;text-align:right;max-width:130px;}
+
+  /* Стан при наведенні (Hover) */
+  .pkg-tab-label:hover{padding-left:8px;}
+  .pkg-tab-label:hover .pkg-tab-name{color:var(--cream);}
+  .pkg-tab-label:hover .pkg-tab-num{color:var(--terracotta);}
+
+  .pkg-panels{position:relative;min-height:680px;overflow:hidden;}
+  .pkg-panel{
+    position:absolute;inset:0;
+    display:grid;grid-template-columns:1fr;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.5s cubic-bezier(.16,.7,.2,1);
+  }
+  
+  /* Перша панель активна за замовчуванням */
+  .pkg-panel.active-default { opacity:1; pointer-events:auto; }
+
+  /* Зв'язка ховеру з показом картинок */
+  .pkg-grid-int:has(.tab-mini:hover) #panel1,
+  .pkg-grid-int:has(.tab-comfort:hover) #panel2,
+  .pkg-grid-int:has(.tab-commercial:hover) #panel3,
+  .pkg-grid-int:has(.tab-custom:hover) #panel4 {
+    opacity:1;
+    pointer-events:auto;
+    z-index: 5;
+  }
+  /* Ховаємо дефолтну панель, якщо наведено на будь-яку іншу вкладку */
+  .pkg-grid-int:has(.pkg-tab-label:not(.tab-mini):hover) #panel1 {
+    opacity:0;
+  }
+
+  .pkg-panel-img{position:relative;height:100%;overflow:hidden;}
+  .pkg-panel-img img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 6s ease;}
+  .pkg-panel:hover .pkg-panel-img img {transform:scale(1);}
+  .pkg-panel-overlay{
+    position:absolute;left:0;right:0;bottom:0;
+    padding:46px 54px 50px;
+    background:linear-gradient(0deg, rgba(15,14,12,.92) 0%, rgba(15,14,12,.55) 55%, transparent 100%);
+    color:var(--cream);
+  }
+  .pkg-panel-overlay .ptag{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--terracotta);margin-bottom:14px;}
+  .pkg-panel-overlay h3{color:var(--cream);font-size:clamp(26px,3vw,38px);margin-bottom:14px;font-weight:500;}
+  .pkg-panel-overlay .pdesc{font-size:14.5px;color:rgba(247,243,234,.78);max-width:480px;margin-bottom:30px;font-weight:300;line-height:1.75;}
+  .pkg-specs{display:flex;gap:42px;flex-wrap:wrap;margin-bottom:32px;}
+  .pkg-specs div{display:flex;flex-direction:column;gap:6px;}
+  .pkg-specs span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(247,243,234,.45);}
+  .pkg-specs strong{font-family:'Playfair Display',serif;font-size:19px;font-weight:500;color:var(--cream);}
+  .pkg-price-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px;}
+  .pkg-price-row .price{font-family:'Playfair Display',serif;font-size:28px;color:var(--cream);font-style:italic;}
+
+  /* ---------- advantages ---------- */
+  .adv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);}
+  .adv-card{background:var(--bg);padding:64px 50px;transition:background .5s ease;}
+  .adv-card:hover{background:var(--bg-deep);}
+  .adv-icon{width:46px;height:46px;margin-bottom:34px;}
+  .adv-icon svg{width:100%;height:100%;stroke:var(--ink);fill:none;stroke-width:1.1;}
+  .adv-card h3{font-size:22px;margin-bottom:16px;font-weight:500;}
+  .adv-card p{font-size:14px;color:var(--ink-soft);font-weight:300;line-height:1.8;}
+
+  /* ---------- ПЛАВНА СТРАТ ПОРТФОЛІО (Accordion Gallery) ---------- */
+  .gallery{display:flex;gap:4px;height:680px;width:100%;overflow:hidden;}
+  .gallery .g-item{
+    position:relative;
+    overflow:hidden;
+    flex: 1;
+    height: 100%;
+    transition: flex 0.7s cubic-bezier(.16,.7,.2,1);
+    cursor: pointer;
+  }
+  /* Стан при кліку/активності (задається через JS) */
+  .gallery .g-item.active {
+    flex: 2.5;
+  }
+  .gallery .g-item img{width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.16,.7,.2,1);}
+  .gallery .g-item:hover img{transform:scale(1.05);}
+  
+  .gallery .g-cap{
+    position:absolute;left:0;bottom:0;right:0;
+    padding:40px 32px 30px;
+    background:linear-gradient(0deg, rgba(15,14,12,.9) 0%, transparent 100%);
+    color:var(--cream);
+    font-size:14px;
+    letter-spacing:.03em;
+    opacity:0;
+    transform:translateY(15px);
+    transition:opacity .4s ease, transform .4s ease;
+  }
+  /* Показуємо підпис тільки на активній вкладці */
+  .gallery .g-item.active .g-cap{opacity:1;transform:translateY(0);transition-delay: .2s;}
+
+  /* ---------- investors ---------- */
+  .invest{display:grid;grid-template-columns:1fr 1fr;gap:110px;align-items:center;}
+  .invest-img{height:540px;overflow:hidden;}
+  .invest-img img{width:100%;height:100%;object-fit:cover;}
+  .invest-text p{color:rgba(247,243,234,.72);font-size:16px;margin-bottom:26px;max-width:480px;font-weight:300;}
+  .roi-box{display:flex;gap:56px;margin:44px 0 46px;flex-wrap:wrap;border-top:1px solid var(--line-on-dark);padding-top:38px;}
+  .roi-box .roi-num{font-family:'Playfair Display',serif;font-size:50px;color:var(--cream);line-height:1;font-style:italic;font-weight:400;}
+  .roi-box .roi-lbl{font-size:11.5px;letter-spacing:.04em;color:rgba(247,243,234,.5);margin-top:12px;max-width:160px;text-transform:uppercase;}
+
+  /* ---------- form / contacts ---------- */
+  .contact-wrap{display:grid;grid-template-columns:0.8fr 1.2fr;gap:0;}
+  .contact-side{background:var(--ink);color:var(--cream);padding:90px 64px;display:flex;flex-direction:column;justify-content:space-between;}
+  .contact-side h3{color:var(--cream);font-size:30px;margin-bottom:20px;font-weight:500;}
+  .contact-side > p{color:rgba(247,243,234,.6);font-size:14px;margin-bottom:60px;max-width:300px;font-weight:300;line-height:1.8;}
+  .contact-list{display:flex;flex-direction:column;gap:32px;}
+  .contact-list .c-label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--terracotta);margin-bottom:8px;}
+  .contact-list .c-val{font-size:16px;font-weight:300;}
+  .contact-form{background:var(--cream);padding:90px 70px;}
+  .contact-form h3{font-size:26px;margin-bottom:10px;font-weight:500;}
+  .contact-form > p{font-size:14px;color:var(--ink-soft);opacity:.7;margin-bottom:46px;font-weight:300;}
+  .form-row{margin-bottom:30px;}
+  .form-row label{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);opacity:.65;margin-bottom:12px;}
+  .form-row input,.form-row select{
+    width:100%;padding:12px 0;border:none;border-bottom:1px solid var(--line);background:transparent;
+    font-family:'Montserrat',sans-serif;font-size:15px;color:var(--ink);transition:border-color .4s ease;font-weight:300;
+  }
+  .form-row select{cursor:pointer;}
+  .form-row input:focus,.form-row select:focus{outline:none;border-color:var(--ink);}
+  .contact-form .btn-frame{width:100%;margin-top:18px;}
+  .form-note{font-size:11px;color:var(--ink-soft);opacity:.55;margin-top:20px;text-align:center;font-weight:300;}
+
+  footer{background:var(--ink);color:rgba(247,243,234,.55);padding:44px 0;font-size:12px;letter-spacing:.02em;}
+  footer .container{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+  footer span{color:var(--terracotta);}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1080px){
+    .gallery{flex-direction:column;height:auto;}
+    .gallery .g-item{height:260px;flex:none;}
+    .gallery .g-item.active{flex:none;height:400px;}
+    .contact-wrap{grid-template-columns:1fr;}
+    .pkg-grid-int{grid-template-columns:1fr;}
+    .pkg-tabs{flex-direction:row;flex-wrap:wrap;}
+    .pkg-tab-label{padding:24px 20px;border-bottom:none;border-right:1px solid var(--line-on-dark);}
+    .pkg-panels{min-height:560px;}
+  }
+  @media (max-width:860px){
+    nav{display:none;}
+    .menu-toggle{display:flex;}
+    .eco,.invest{grid-template-columns:1fr;gap:56px;}
+    .eco-img{height:400px;order:-1;}
+    .invest-img{height:340px;}
+    .adv-grid{grid-template-columns:1fr;}
+    .section-pad{padding:110px 0;}
+    .container{padding:0 28px;}
+  }
+  @media (max-width:640px){
+    .pkg-tabs{flex-direction:column;}
+    .pkg-tab-label{border-right:none;border-bottom:1px solid var(--line-on-dark);padding:26px 0;}
+    .hero h1{font-size:38px;}
+    .hero-content{padding-bottom:80px;}
+    .contact-side,.contact-form{padding:56px 30px;}
+    .scroll-cue{display:none;}
+    .pkg-panel-overlay{padding:32px 26px 34px;}
+    .pkg-specs{gap:26px;}
+  }
+</style>
+</head>
+<body>
+
+<header id="siteHeader">
+  <div class="container">
+    <a href="#hero" class="logo">Nordic <em>Frame</em></a>
+    <nav>
+      <a href="#eco">Архітектура</a>
+      <a href="#packages">Проекти</a>
+      <a href="#advantages">Переваги</a>
+      <a href="#gallery">Галерея</a>
+      <a href="#invest">Інвесторам</a>
+    </nav>
+    <a href="#contact" class="nav-cta">Зв'язатись</a>
+    <div class="menu-toggle" id="menuToggle"><span></span><span></span><span></span></div>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="container">
+      <div class="eyebrow light reveal visible">Проектування та будівництво під ключ</div>
+      <h1 class="reveal visible">Архітектура <em>тиші</em> серед дикої природи</h1>
+      <p class="reveal visible reveal-delay-1">Nordic Frame створює преміальні A-Frame резиденції — там, де інженерна точність, екологічна деревина та панорамне скло стають мовою спокою. Від ескізу до заїзду — 60 днів.</p>
+      <div class="hero-actions reveal visible reveal-delay-2">
+        <a href="#contact" class="btn-frame">Отримати каталог проектів</a>
+        <div class="hero-note">9 реалізованих об'єктів — гарантія 20 років — Вінниця та область</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Гортайте</span><div class="line"></div></div>
+</section>
+
+<section class="section-pad" id="eco">
+  <div class="container eco">
+    <div class="eco-text reveal">
+      <div class="eyebrow">Еко-архітектура</div>
+      <h2 style="margin:20px 0 30px;">Форма, що <em>дихає</em> разом із кліматом</h2>
+      <p>Гострий силует A-Frame — не данина естетиці. Кут даху природно скидає сніг і дощ, а висота «другого світла» наповнює простір живим денним сяйвом цілий рік — від підлоги до коника даху.</p>
+      <p>Багатошарова термоізоляція, клеєний брус камерного сушіння та герметичні вузли примикань скорочують витрати на опалення вдвічі порівняно з типовою заміською забудовою.</p>
+      <div class="eco-stats">
+        <div><div class="num">60</div><div class="lbl">днів від фундаменту до заїзду</div></div>
+        <div><div class="num">−50%</div><div class="lbl">витрат на опалення в сезон</div></div>
+        <div><div class="num">20</div><div class="lbl">років гарантії на каркас</div></div>
+      </div>
+    </div>
+    <div class="eco-img reveal reveal-delay-2">
+      <img src="Interior_design_of_a_luxury_202606200047.jpeg" alt="Інтер'єр A-Frame будинку з каміном і панорамним вікном на ліс">
+      <div class="frame-tag">Друге світло · панорамне скління на всю висоту</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad bg-dark pkg-interactive" id="packages">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow reveal visible">Комплектації</div>
+        <h2 class="reveal visible reveal-delay-1">Чотири проекти. <em>Одна</em> філософія простору</h2>
+      </div>
+      <div class="lead reveal visible reveal-delay-2">Кожен проект включає авторську розробку, кошторис у фіксованій валюті та супровід інженера на всіх етапах будівництва.</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="pkg-grid-int reveal">
+      <div class="pkg-tabs">
+        <div class="pkg-tab-label tab-mini">
+          <span class="pkg-tab-num">01</span>
+          <span class="pkg-tab-name">A-Frame Mini</span>
+          <span class="pkg-tab-tag">Вихідного дня</span>
+        </div>
+        <div class="pkg-tab-label tab-comfort">
+          <span class="pkg-tab-num">02</span>
+          <span class="pkg-tab-name">A-Frame Comfort</span>
+          <span class="pkg-tab-tag">Для родини</span>
+        </div>
+        <div class="pkg-tab-label tab-commercial">
+          <span class="pkg-tab-num">03</span>
+          <span class="pkg-tab-name">A-Frame Commercial</span>
+          <span class="pkg-tab-tag">Для оренди</span>
+        </div>
+        <div class="pkg-tab-label tab-custom">
+          <span class="pkg-tab-num">04</span>
+          <span class="pkg-tab-name">Індивідуальне проектування</span>
+          <span class="pkg-tab-tag">Без меж</span>
+        </div>
+      </div>
+
+      <div class="pkg-panels">
+        <div class="pkg-panel active-default" id="panel1">
+          <div class="pkg-panel-img">
+            <img src="A_luxury_modern_A-frame_cabin_202606200046.jpeg" alt="A-Frame Mini">
+            <div class="pkg-panel-overlay">
+              <div class="ptag">01 · A-Frame Mini</div>
+              <h3>Компактна <em>тиша</em> для відпочинку</h3>
+              <p class="pdesc">Спальна антресоль, відкрита вітальня та тераса з виходом просто у ліс. Ідеальний формат для вихідних або першого об'єкта бази відпочинку.</p>
+              <div class="pkg-specs">
+                <div><span>Площа</span><strong>45–60 м²</strong></div>
+                <div><span>Утеплення</span><strong>мін. вата 150 мм</strong></div>
+                <div><span>Тераса</span><strong>12 м²</strong></div>
+                <div><span>Термін</span><strong>35–40 днів</strong></div>
+              </div>
+              <div class="pkg-price-row">
+                <div class="price">від 38 000 €</div>
+                <a href="#contact" class="btn-line on-dark">Дізнатись деталі →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pkg-panel" id="panel2">
+          <div class="pkg-panel-img">
+            <img src="A_large_two-story_premium_family_202606200046.jpeg" alt="A-Frame Comfort">
+            <div class="pkg-panel-overlay">
+              <div class="ptag">02 · A-Frame Comfort</div>
+              <h3>Дім, де <em>родина</em> живе цілий рік</h3>
+              <p class="pdesc">Дві повноцінні спальні, утеплений цоколь, котельня та простора кухня-вітальня з виходом на велику терасу серед соснового лісу.</p>
+              <div class="pkg-specs">
+                <div><span>Площа</span><strong>75–95 м²</strong></div>
+                <div><span>Утеплення</span><strong>мін. вата 200 мм</strong></div>
+                <div><span>Тераса</span><strong>20 м²</strong></div>
+                <div><span>Термін</span><strong>50–60 днів</strong></div>
+              </div>
+              <div class="pkg-price-row">
+                <div class="price">від 64 000 €</div>
+                <a href="#contact" class="btn-line on-dark">Дізнатись деталі →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pkg-panel" id="panel3">
+          <div class="pkg-panel-img">
+            <img src="A_luxury_commercial_A-frame_villa_202606200046.jpeg" alt="A-Frame Commercial">
+            <div class="pkg-panel-overlay">
+              <div class="ptag">03 · A-Frame Commercial</div>
+              <h3>Готовий <em>актив</em> для гостинності</h3>
+              <p class="pdesc">Посилена шумоізоляція, преміальне мебльовання, зона відпочинку з чаном на терасі — рішення «під ключ» для здачі в оренду.</p>
+              <div class="pkg-specs">
+                <div><span>Площа</span><strong>50–70 м²</strong></div>
+                <div><span>Утеплення</span><strong>мін. вата 200 мм</strong></div>
+                <div><span>Тераса</span><strong>15 м² + чан</strong></div>
+                <div><span>Термін</span><strong>45–55 днів</strong></div>
+              </div>
+              <div class="pkg-price-row">
+                <div class="price">від 52 000 €</div>
+                <a href="#contact" class="btn-line on-dark">Дізнатись деталі →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pkg-panel" id="panel4">
+          <div class="pkg-panel-img">
+            <img src="Concept_art_of_a_futuristic_202606200046.jpeg" alt="Індивідуальне проектування">
+            <div class="pkg-panel-overlay">
+              <div class="ptag">04 · Індивідуальне проектування</div>
+              <h3>Архітектура <em>без</em> меж</h3>
+              <p class="pdesc">Авторський проект під ваш рельєф, бюджет та сценарій життя — від концепту до робочої документації. Складний рельєф, консольні конструкції, нестандартне скління.</p>
+              <div class="pkg-specs">
+                <div><span>Площа</span><strong>до 120 м²</strong></div>
+                <div><span>Утеплення</span><strong>за проектом</strong></div>
+                <div><span>Тераса</span><strong>за бажанням</strong></div>
+                <div><span>Термін</span><strong>60–75 днів</strong></div>
+              </div>
+              <div class="pkg-price-row">
+                <div class="price">за розрахунком</div>
+                <a href="#contact" class="btn-line on-dark">Дізнатись деталі →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="advantages">
+  <div class="container" style="padding-top:140px;">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow reveal visible">Чому Nordic Frame</div>
+        <h2 class="reveal visible reveal-delay-1">Три причини довіряти <em>деталям</em></h2>
+      </div>
+    </div>
+  </div>
+  <div class="adv-grid">
+    <div class="adv-card reveal">
+      <div class="adv-icon"><svg viewBox="0 0 48 48"><path d="M6 24h28M28 14l10 10-10 10"/></svg></div>
+      <h3>Швидкість</h3>
+      <p>Заводська готовність елементів каркаса та злагоджена бригада дозволяють завершити будівництво за 35–75 днів — без втрат у якості.</p>
+    </div>
+    <div class="adv-card reveal reveal-delay-1">
+      <div class="adv-icon"><svg viewBox="0 0 48 48"><path d="M24 4l16 8v12c0 11-7 18-16 20-9-2-16-9-16-20V12l16-8z"/><path d="M24 16v12M18 22h12"/></svg></div>
+      <h3>Енергоефективність</h3>
+      <p>Багатошарова термоізоляція та герметичні вузли скорочують витрати на опалення вдвічі — взимку тепло, влітку прохолодно.</p>
+    </div>
+    <div class="adv-card reveal reveal-delay-2">
+      <div class="adv-icon"><svg viewBox="0 0 48 48"><path d="M24 6l4 8 9 1-6.5 6.5L32 30l-8-4-8 4 1.5-8.5L10 15l9-1 5-8z"/></svg></div>
+      <h3>Надійність</h3>
+      <p>Клеєний брус камерного сушіння, перевірені постачальники та власний інженерний нагляд — закріплено гарантією 20 років на каркас.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad bg-deep" id="gallery">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow reveal visible">Портфоліо</div>
+        <h2 class="reveal visible reveal-delay-1">Реалізовані <em>об'єкти</em></h2>
+      </div>
+      <div class="lead reveal visible reveal-delay-2">Кожен проект документується архітектурною зйомкою — від фасаду до деталей оздоблення.</div>
+    </div>
+    
+    <div class="gallery">
+      <div class="g-item reveal active">
+        <img src="Architectural_photography_of_a_compact,_202606200046.jpeg" alt="A-Frame Mini">
+        <div class="g-cap">A-Frame Mini · Затишок серед лісу</div>
+      </div>
+      <div class="g-item reveal reveal-delay-1">
+        <img src="A_cozy_luxury_bedroom_loft_202606200046.jpeg" alt="Спальна антресоль">
+        <div class="g-cap">Спальна антресоль · Вид на озеро</div>
+      </div>
+      <div class="g-item reveal reveal-delay-2">
+        <img src="Close-up_architectural_shot_of_a_202606200046.jpeg" alt="Зимовий відпочинок з чаном">
+        <div class="g-cap">A-Frame Commercial · Зимовий відпочинок з чаном</div>
+      </div>
+      <div class="g-item reveal reveal-delay-3">
+        <img src="A_luxury_modern_A-frame_cabin_202606200046.jpeg" alt="Вечірня резиденція">
+        <div class="g-cap">A-Frame Comfort · Вечірня ілюмінація резиденції</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad bg-dark" id="invest">
+  <div class="container invest">
+    <div class="invest-img reveal">
+      <img src="A_luxury_commercial_A-frame_villa_202606200046.jpeg" alt="База відпочинку">
+    </div>
+    <div class="invest-text reveal reveal-delay-1">
+      <div class="eyebrow light">Для інвесторів та баз відпочинку</div>
+      <h2 style="margin:20px 0 28px;">Актив, що <em>окупає</em> себе через оренду</h2>
+      <p>А-фрейм — один із найбільш затребуваних форматів короткострокової оренди: впізнаваний силует, що добре продається на фото, та низькі експлуатаційні витрати завдяки енергоефективності.</p>
+      <p>Пропонуємо готові рішення для баз відпочинку «під ключ» — від генплану кластера будинків до меблювання та запуску бронювань.</p>
+      <div class="roi-box">
+        <div><div class="roi-num">30%+</div><div class="roi-lbl">середня окупність на рік при здачі в оренду</div></div>
+        <div><div class="roi-num">5–7</div><div class="roi-lbl">років до повного повернення інвестиції</div></div>
+      </div>
+      <a href="#contact" class="btn-line on-dark">Розрахувати окупність кластера →</a>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad" id="contact">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow reveal visible">Розрахунок вартості</div>
+        <h2 class="reveal visible reveal-delay-1">Отримайте кошторис вашого <em>A-Frame</em></h2>
+      </div>
+      <div class="lead reveal visible reveal-delay-2">Заповніть форму — інженер-кошторисник підготує орієнтовний розрахунок протягом одного робочого дня.</div>
+    </div>
+
+    <div class="contact-wrap reveal">
+      <div class="contact-side">
+        <div>
+          <h3>Nordic Frame</h3>
+          <p>Проектуємо та будуємо A-Frame будинки під ключ по всій Україні з офісом у Вінниці.</p>
+        </div>
+        <div class="contact-list">
+          <div><div class="c-label">Офіс</div><div class="c-val">м. Вінниця, вул. Соборна, 45</div></div>
+          <div><div class="c-label">Телефон</div><div class="c-val">+380 67 123 45 67</div></div>
+          <div><div class="c-label">Email</div><div class="c-val">hello@nordicframe.ua</div></div>
+        </div>
+      </div>
+
+      <div class="contact-form">
+        <h3>Розрахувати вартість будівництва</h3>
+        <p>Без зобов'язань — лише точні цифри під ваш проект.</p>
+        <form onsubmit="event.preventDefault(); this.querySelector('.btn-frame').textContent='Дякуємо! Ми зв’яжемось з вами найближчим часом';">
+          <div class="form-row">
+            <label for="name">Ім'я</label>
+            <input id="name" type="text" placeholder="Як до вас звертатись" required>
+          </div>
+          <div class="form-row">
+            <label for="phone">Телефон</label>
+            <input id="phone" type="tel" placeholder="+380" required>
+          </div>
+          <div class="form-row">
+            <label for="type">Тип будинку</label>
+            <select id="type" required>
+              <option value="" disabled selected>Оберіть комплектацію</option>
+              <option>A-Frame Mini</option>
+              <option>A-Frame Comfort</option>
+              <option>A-Frame Commercial</option>
+              <option>Індивідуальне проектування</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-frame dark-variant">Розрахувати вартість будівництва</button>
+          <div class="form-note">Натискаючи кнопку, ви погоджуєтесь на обробку персональних даних</div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div>© 2026 Nordic Frame. Усі права захищено.</div>
+    <div>Архітектура для життя серед природи <span>·</span> Вінниця</div>
+  </div>
+</footer>
+
+<script>
+  // Скрол ефекти для шапки
+  const header = document.getElementById('siteHeader');
+  window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 40));
+
+  // Мобільне меню
+  const toggle = document.getElementById('menuToggle');
+  const nav = document.querySelector('nav');
+  toggle.addEventListener('click', () => {
+    if(nav.style.display === 'flex'){ nav.style.display = 'none'; return; }
+    nav.style.cssText = 'display:flex;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(26,26,26,0.97);flex-direction:column;justify-content:center;align-items:center;gap:34px;z-index:1050;';
+    nav.querySelectorAll('a').forEach(a => { a.style.color = '#f7f3ea'; a.style.fontSize='18px'; });
+  });
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { nav.style.display=''; }));
+
+  // Анімація елементів при появі на екрані
+  const revealEls = document.querySelectorAll('.reveal:not(.visible)');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){ entry.target.classList.add('visible'); io.unobserve(entry.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  revealEls.forEach(el => io.observe(el));
+
+  // ЛОГІКА ДЛЯ ГАЛЕРЕЇ / ПОРТФОЛІО (Клік для зміни слайдів)
+  const galleryItems = document.querySelectorAll('.gallery .g-item');
+  galleryItems.forEach(item => {
+    item.addEventListener('click', () => {
+      galleryItems.forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
